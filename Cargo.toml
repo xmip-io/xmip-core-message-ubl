@@ -3,7 +3,7 @@ name = "xmip-core-message-ubl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-message-ubl"
+repository = "https://github.com/xmip-io/xmip-core-message-ubl"
 description = "UBL shape: an XML document in the OASIS UBL 2 namespace, its document type — Invoice, Order — as the announced type. A xmip-core-message technology."
 publish.workspace = true
 
