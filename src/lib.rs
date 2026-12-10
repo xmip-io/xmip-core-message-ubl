@@ -53,11 +53,9 @@ impl Shape for Ubl {
                     .at(root.offset),
             );
         };
-        let media = stream
-            .media_type()
-            .map_or_else(|| "application/xml".to_string(), str::to_string);
+        let media = stream.media_type().unwrap_or("application/xml");
         Ok(Shaped {
-            parts: vec![Part::new(None, bytes, Some(media))],
+            parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type: Some(document_type.to_string()),
         })
     }
@@ -66,6 +64,7 @@ impl Shape for Ubl {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::assert_matches;
     use xcore::StreamId;
 
     const INVOICE: &[u8] = b"<?xml version=\"1.0\"?>\n<Invoice \
@@ -114,7 +113,7 @@ xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2
 
         let mismatched =
             b"<Order xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"/>";
-        assert!(Ubl.shape(&stream(mismatched, None)).is_err());
+        assert_matches!(Ubl.shape(&stream(mismatched, None)), Err(_));
 
         let broken = Ubl
             .shape(&stream(b"<Invoice xmlns=\"urn:x\">", None))
