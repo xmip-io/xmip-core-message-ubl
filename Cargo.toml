@@ -11,6 +11,8 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
+# The media types' and header fields' names, each written once.
+codec = { workspace = true }
 # The parent capability's `Shape` (`message::shape`; repository-model.md),
 # and the Stream it shapes.
 message = { workspace = true }

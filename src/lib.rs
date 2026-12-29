@@ -53,7 +53,7 @@ impl Shape for Ubl {
                     .at(root.offset),
             );
         };
-        let media = stream.media_type().unwrap_or("application/xml");
+        let media = stream.media_type().unwrap_or(codec::mime::XML);
         Ok(Shaped {
             parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type: Some(document_type.to_string()),
@@ -73,7 +73,11 @@ xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2
 <cbc:ID>INV-1</cbc:ID></Invoice>";
 
     fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(StreamId::new(1), bytes.to_vec(), media.map(str::to_string))
+        Stream::new(
+            StreamId::new(1),
+            bytes.to_vec(),
+            media.map(xcore::Word::given),
+        )
     }
 
     #[test]
@@ -83,14 +87,14 @@ xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2
         assert_eq!(shaped.parts[0].bytes, INVOICE);
         assert_eq!(
             shaped.parts[0].media_type.as_deref(),
-            Some("application/xml")
+            Some(codec::mime::XML)
         );
         assert_eq!(shaped.message_type.as_deref(), Some("Invoice"));
 
         let prefixed =
             b"<o:Order xmlns:o=\"urn:oasis:names:specification:ubl:schema:xsd:Order-2\"/>";
         let order = Ubl
-            .shape(&stream(prefixed, Some("application/xml")))
+            .shape(&stream(prefixed, Some(codec::mime::XML)))
             .expect("UBL");
         assert_eq!(order.message_type.as_deref(), Some("Order"));
     }
@@ -139,7 +143,7 @@ xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2
         let xml = message::choose(&shapes, &stream(b"<a/>", None)).expect("held");
         assert_eq!(xml.map(Shape::technology), Some("xml"));
         let by_media =
-            message::choose(&shapes, &stream(INVOICE, Some("application/xml"))).expect("held");
+            message::choose(&shapes, &stream(INVOICE, Some(codec::mime::XML))).expect("held");
         assert_eq!(by_media.map(Shape::technology), Some("xml"));
     }
 }
