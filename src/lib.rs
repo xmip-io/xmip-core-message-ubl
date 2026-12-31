@@ -14,7 +14,7 @@
 
 use message::{Part, Shape, ShapeError, Shaped};
 use message_xml::root::{self, Root};
-use stream::Stream;
+use stream::XmipStream;
 
 /// The UBL shape.
 #[derive(Clone, Copy, Debug, Default)]
@@ -44,7 +44,7 @@ impl Shape for Ubl {
         root::document(bytes).is_ok_and(|root| document_type(&root).is_some())
     }
 
-    fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
+    fn shape(&self, stream: &XmipStream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         let root = root::document(bytes).map_err(|stop| ShapeError::refused("ubl", stop))?;
         let Some(document_type) = document_type(&root) else {
@@ -65,16 +65,16 @@ impl Shape for Ubl {
 mod tests {
     use super::*;
     use std::assert_matches;
-    use xcore::StreamId;
+    use xcore::XmipStreamId;
 
     const INVOICE: &[u8] = b"<?xml version=\"1.0\"?>\n<Invoice \
 xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" \
 xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\">\
 <cbc:ID>INV-1</cbc:ID></Invoice>";
 
-    fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(
-            StreamId::new(1),
+    fn stream(bytes: &[u8], media: Option<&str>) -> XmipStream {
+        XmipStream::new(
+            XmipStreamId::new(1),
             bytes.to_vec(),
             media.map(xcore::Word::given),
         )
